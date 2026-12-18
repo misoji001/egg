@@ -441,7 +441,7 @@ function hitVox(p,t,dmg,ti){const r=rad(ti),rc=Math.ceil(r/CELL),ci=Math.floor((
 for(let dk=-rc;dk<=rc;dk++)for(let dj=-rc;dj<=rc;dj++)for(let di=-rc;di<=rc;di++){const i=ci+di,j=cj+dj,k=ck+dk;if(i<0||j<0||k<0||i>=nx||j>=ny||k>=nz)continue;const dd=Math.hypot(di,dj,dk)*CELL;if(dd>r)continue;
 const id=(j*nz+k)*nx+i,m=vox[id];if(!m)continue;vh[id]-=dmg*MUL[ti][m>3?3:m]*(1-dd/(r+.3));
 if(vh[id]<=0){vox[id]=0;rem++;const q=new T.Vector3(ox+(i+.5)*CELL,(j+.5)*CELL,oz+(k+.5)*CELL);if(rem<9)debris(q,VC[m],2,3.5);
-const rr=rnd();if(m==1&&rr<.07)spawn('membr',q,new T.Vector3((rnd()-.5)*2,2,(rnd()-.5)*2));else if(m==2&&rr<.04)spawn('jelly',q,new T.Vector3((rnd()-.5)*2,2,(rnd()-.5)*2));else if(m>=3&&rr<.09)spawn(m==4?'marble':'meat',q,new T.Vector3((rnd()-.5)*2,2,(rnd()-.5)*2))}}
+qdrop(m==1?'membr':m==2?'jelly':m==4?'marble':'meat',q)}}
 if(rem){dirty=1;squelch(.2+Math.min(.3,rem*.02))}else snd(110,.12,.2)}
 function doHit(){if(scafMode){placeScaf();return}const ti=G.tool,tl=TOOLS[ti],dmg=pw(ti);ray.setFromCamera({x:0,y:0},C);ray.far=6;const h=march(6);
 let it=null,di=9;const hs=ray.intersectObjects(emb,true);if(hs[0]){let g=hs[0].object;while(g&&!g.userData.emb)g=g.parent;it=g;di=hs[0].distance}
@@ -478,7 +478,7 @@ for(let i=0;i<n;i++){const rr=r*(1-i/(n*1.6)),m=A(igeo('ws'+s+i,()=>SG(rr,12,10)
 add(igeo('wr'+s+i,()=>TG(rr*.97,rr*.11)),ring,rr*.35,0,0).rotation.y=1.57;
 if(!i){add(igeo('mouth'+s,()=>TG(rr*.5,rr*.18)),tooth,-rr*.85,0,0).rotation.y=1.57;for(const z of [-1,1]){const f=add(igeo('fang'+s,()=>new T.ConeGeometry(rr*.2,rr*.9,6)),tooth,-rr*1.25,-rr*.1,z*rr*.45);f.rotation.set(0,z*.5,1.57);add(igeo('eye'+s,()=>SG(rr*.15,8,6)),tooth,-rr*.55,rr*.65,z*rr*.45)}}}}
 g.userData.id=id;return g}
-function spawn(id,pos,vel){const m=mk(id);if(id=='shell'||id=='membr')m.scale.setScalar(1.8);m.position.copy(pos);S.add(m);PK.push({m,v:vel,id,t:rnd()*9});if(PK.length>400){const o=PK.shift();S.remove(o.m)}}
+function spawn(id,pos,vel){const m=mk(id);if(id=='shell'||id=='membr')m.scale.setScalar(1.8);m.position.copy(pos);S.add(m);PK.push({m,v:vel,id,t:rnd()*9});if(PK.length>700){const o=PK.shift();S.remove(o.m)}}
 // ===== プレイヤー =====
 const P=new T.Vector3(0,0,22);let yaw=0,pitch=0,vy=0,onG=false,keys={},ui=false,mouseDown=false,swingCD=0,swingT=0,pend=false,hitDelay=0,started=false,tool=TOOLS[G.tool];
 const VM=new T.Group();C.add(VM);let vm;
@@ -603,11 +603,15 @@ swingT=Math.max(0,swingT-dt/Math.max(.12,tool[2]));const s=Math.sin(swingT*Math.
 if(G.tool>=5){VM.rotation.x=0;VM.position.z=-.7+s*.18;VM.position.x=.42+(swingT>0?Math.sin(tm*90)*.01:0)}else if(G.tool==2){VM.rotation.x=0;VM.position.z=-.7-s*.35;VM.position.x=.42}else{VM.position.z=-.7;VM.rotation.x=-s*1.1}
 // 卵の状態
 if(K&&!finishing&&!emb.length){finishing=true;respawn=6;G.lv++;save();msg('掘り尽くした！\n卵が崩れ始めた…')}
-if(finishing){respawn-=dt;if(respawn<=0){removeEgg();K=null;newEgg()}}
+if(finishing){respawn-=dt;if(respawn<=0){removeEgg();K=null;
+for(const p of PK)S.remove(p.m);PK.length=0;DQ.length=0;for(const d of DP)d.l=0;
+G.scaf+=scaf.size;scaf.clear();rebuildScaf();
+P.set(0,0,22);yaw=0;pitch=0;vy=0;onG=false;delivering=false;
+newEgg();renderBar();save()}}
 dtm-=dt;if(dirty&&dtm<=0){dropFloating();checkEmb();rebuild();dirty=0;dtm=.11}
 // 破片
 for(let i=0;i<700;i++){const d=DP[i];if(d.l>0){d.l-=dt;d.v.y-=16*dt;d.p.addScaledVector(d.v,dt);if(d.p.y<.05||(K&&d.v.y<0&&solidAt(d.p.x,d.p.y,d.p.z))){d.p.y=Math.max(d.p.y,.05);d.v.set(0,0,0)}_m.makeScale(1,1,1).setPosition(d.p.x,d.p.y,d.p.z);if(d.l<.3)_m.makeScale(d.l/.3,d.l/.3,d.l/.3).setPosition(d.p.x,d.p.y,d.p.z);DB.setMatrixAt(i,_m)}else if(d.l>-1){d.l=-2;_m.makeScale(0,0,0);DB.setMatrixAt(i,_m)}}DB.instanceMatrix.needsUpdate=true;
-FALLUPD(dt);// アイテム物理
+flushDQ();FALLUPD(dt);// アイテム物理
 for(const p of PK){const m=p.m;p.v.y-=18*dt;m.position.addScaledVector(p.v,dt);
 if(solidAt(m.position.x,m.position.y-.12,m.position.z)){if(p.v.y<0){p.v.y*=-.25;if(Math.abs(p.v.y)<1)p.v.y=0}let n=0;while(solidAt(m.position.x,m.position.y-.12,m.position.z)&&n<40){const c=code(m.position.x,m.position.y-.12,m.position.z);if(K&&(c==-1||c==-4)){const dx=m.position.x,dy=m.position.y-cy,dz=m.position.z,l=Math.hypot(dx,dy,dz)||1;m.position.x+=dx/l*.05;m.position.y+=dy/l*.05;m.position.z+=dz/l*.05}else m.position.y+=.05;n++}if(m.userData.plate&&!p.ld&&m.position.y<.6){p.ld=1;m.quaternion.setFromUnitVectors(m.userData.dir,new T.Vector3(0,1,0));m.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),rnd()*6.28))}
 if(K){const yn=(m.position.y-cy)/RY,f=1-.1*yn,s_=Math.hypot(m.position.x/(RX*f),yn,m.position.z/(RX*f));if(s_>.9&&s_<1.12){const r=Math.hypot(m.position.x,m.position.z)||1;p.v.x+=m.position.x/r*14*dt;p.v.z+=m.position.z/r*14*dt}}
@@ -649,7 +653,7 @@ for(let i=0;i<nV;i++){const uy=pos.getY(i)/RY,f=1-.1*uy,x=pos.getX(i)/(RX*f),z=p
 const rg=K.min==6?.18:K.min==4?.45:.22,mt=K.min==6?.85:K.min==4?.3:.02,DS=T.DoubleSide;
 const MM=[[new T.MeshStandardMaterial({map:tC,roughness:Math.max(.3,rg),metalness:mt}),new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:DS})],[new T.MeshStandardMaterial({vertexColors:true,roughness:.6,side:DS}),new T.MeshStandardMaterial({map:veinWall(),roughness:.28})]];
 oPl=[];iPl=[];let outerCnt=0;
-for(let L=0;L<2;L++){const N=Math.round(L?16*PI_D*sz*sz:Math.min(PO_MAX,24*PO_D*sz*sz)),sd=seeds(N),sc=L?.975:1,th=L?.04*sz:.07*sz,RXl=RX*sc,RYl=RY*sc,tp=new Int16Array(nT);sd.sp=Math.sqrt(12.57/N),em=new Map(),hpA=new Float32Array(N),arr=new Array(N).fill(null);
+for(let L=0;L<2;L++){const N=Math.round(L?.9*Math.min(PO_MAX,24*PO_D*sz*sz):Math.min(PO_MAX,24*PO_D*sz*sz)),sd=seeds(N),sc=L?.975:1,th=L?.04*sz:.07*sz,RXl=RX*sc,RYl=RY*sc,tp=new Int16Array(nT);sd.sp=Math.sqrt(12.57/N),em=new Map(),hpA=new Float32Array(N),arr=new Array(N).fill(null);
 const ek=(a,b)=>vk[a]<vk[b]?vk[a]+'|'+vk[b]:vk[b]+'|'+vk[a];
 for(let t=0;t<nT;t++){const a=ix[t*3],b=ix[t*3+1],c=ix[t*3+2],x=U[a*3]+U[b*3]+U[c*3],y=U[a*3+1]+U[b*3+1]+U[c*3+1],z=U[a*3+2]+U[b*3+2]+U[c*3+2],l=Math.hypot(x,y,z)||1;tp[t]=plateOf(sd,x/l,y/l,z/l);
 for(const [p,q] of [[a,b],[b,c],[c,a]]){if(vk[p]==vk[q])continue;const k=ek(p,q);let e=em.get(k);if(!e)em.set(k,e=[]);e.push(tp[t])}}
@@ -669,7 +673,7 @@ for(let i=0;i<pp.length;i+=3){pp[i]-=c0[0];pp[i+1]-=c0[1];pp[i+2]-=c0[2]}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pp,3));g.setAttribute('normal',new T.Float32BufferAttribute(nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(uu,2));g.setAttribute('color',new T.Float32BufferAttribute(cc,3));
 g.addGroup(0,gA,0);g.addGroup(gA,gB,1);
 const m=new T.Mesh(g,MM[L]);m.position.set(c0[0],c0[1]+cy,c0[2]);m.castShadow=false;m.receiveShadow=false;S.add(m);
-hpA[p]=(L?K.sh*.6*PHP_I*(1.2/PI_D):K.sh*1.4*PHP_O*Math.min(1,420/N))*lvf*(.8+rnd()*.4);if(!L)outerCnt++;
+hpA[p]=(L?K.sh*.6*PHP_I*Math.min(1,19.2*sz*sz/N):K.sh*1.4*PHP_O*Math.min(1,420/N))*lvf*(.8+rnd()*.4);if(!L)outerCnt++;
 arr[p]={m,dir:new T.Vector3(c0[0],c0[1],c0[2]).normalize(),base:m.position.clone(),mx:hpA[p],rx:(rnd()-.5)*.14,ry:(rnd()-.5)*.1,rz:(rnd()-.5)*.14,os:L?[...new Set(lists[p].map(t=>TPO[t]))]:null}}
 if(L){iPl=arr;iHp=hpA;iSd=sd}else{oPl=arr;oHp=hpA;oSd=sd}}
 shHp={length:outerCnt};shAlive=outerCnt}
@@ -679,7 +683,10 @@ const i=Math.floor((x-ox)/CELL),j=Math.floor(y/CELL),k=Math.floor((z-oz)/CELL);i
 function hitPlate(p,mu,dmg,outer){const yn=(p.y-cy)/RY,f=1-.1*yn,xn=p.x/(RX*f),zn=p.z/(RX*f),s=Math.hypot(xn,yn,zn)||1,id=plateOf(outer?oSd:iSd,xn/s,yn/s,zn/s),hpA=outer?oHp:iHp,pl=(outer?oPl:iPl)[id];if(!pl||hpA[id]<=0)return;
 hpA[id]-=dmg*mu;debris(p,outer?0xeadfc4:0xf0ece4,3,3);
 if(hpA[id]>0){const fr=Math.min(1,Math.max(0,1-hpA[id]/pl.mx));pl.m.rotation.set(pl.rx*fr,pl.ry*fr,pl.rz*fr);pl.m.position.copy(pl.base).addScaledVector(pl.dir,-.04*fr)}
-else{if(outer)shAlive--;else dirty=1;const m=pl.m,q=m.position.clone();m.visible=true;pl.gone=1;const id_=outer?'shell':'membr';m.userData={id:id_,plate:1,dir:pl.dir.clone()};PK.push({m,v:new T.Vector3(pl.dir.x*.8+(rnd()-.5)*.6,.5,pl.dir.z*.8+(rnd()-.5)*.6),id:id_,t:rnd()*9});if(PK.length>400){const o=PK.shift();S.remove(o.m)};debris(q,outer?0xeadfc4:0xf0ece4,14,5);snd(70,.3,.4);try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}}}
+else{if(outer)shAlive--;else dirty=1;const m=pl.m,q=m.position.clone();m.visible=true;pl.gone=1;const id_=outer?'shell':'membr';m.userData={id:id_,plate:1,dir:pl.dir.clone()};PK.push({m,v:new T.Vector3(pl.dir.x*.8+(rnd()-.5)*.6,.5,pl.dir.z*.8+(rnd()-.5)*.6),id:id_,t:rnd()*9});if(PK.length>700){const o=PK.shift();S.remove(o.m)};debris(q,outer?0xeadfc4:0xf0ece4,14,5);snd(70,.3,.4);try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}}}
+// ===== 掘った分は全てドロップ（1フレームに少しずつ出す）=====
+const DQ=[];function qdrop(id,q){if(DQ.length<2500)DQ.push([id,q.clone()])}
+function flushDQ(){for(let n=0;n<12&&DQ.length;n++){const [id,q]=DQ.shift();spawn(id,q,new T.Vector3((rnd()-.5)*2,1.5,(rnd()-.5)*2))}}
 // ===== 宙に浮いた中身を落とす =====
 let anch=null;
 function initAnch(){const n=nx*ny*nz;anch=new Int16Array(n).fill(-1);for(let id=0;id<n;id++){if(vox[id]!==1)continue;const i=id%nx,r=(id/nx)|0,k=r%nz,j=(r/nz)|0,x=ox+(i+.5)*CELL,y=(j+.5)*CELL,z=oz+(k+.5)*CELL,yn=(y-cy)/RY,f=1-.1*yn,xn=x/(RX*f),zn=z/(RX*f),s=Math.hypot(xn,yn,zn)||1;anch[id]=plateOf(iSd,xn/s,yn/s,zn/s)}}
@@ -689,12 +696,14 @@ while(h<t){const id=q[h++],i=id%nx,r=(id/nx)|0,k=r%nz,j=(r/nz)|0;
 if(i>0&&vox[id-1]&&!seen[id-1]){seen[id-1]=1;q[t++]=id-1}if(i<nx-1&&vox[id+1]&&!seen[id+1]){seen[id+1]=1;q[t++]=id+1}
 if(k>0&&vox[id-nx]&&!seen[id-nx]){seen[id-nx]=1;q[t++]=id-nx}if(k<nz-1&&vox[id+nx]&&!seen[id+nx]){seen[id+nx]=1;q[t++]=id+nx}
 if(j>0&&vox[id-nx*nz]&&!seen[id-nx*nz]){seen[id-nx*nz]=1;q[t++]=id-nx*nz}if(j<ny-1&&vox[id+nx*nz]&&!seen[id+nx*nz]){seen[id+nx*nz]=1;q[t++]=id+nx*nz}}
-let c=0,d=0;for(let id=0;id<n;id++){if(!vox[id]||seen[id])continue;const m=vox[id];vox[id]=0;c++;if(c%5==0&&d<40){d++;const i=id%nx,r=(id/nx)|0,k=r%nz,j=(r/nz)|0;debris(new T.Vector3(ox+(i+.5)*CELL,(j+.5)*CELL,oz+(k+.5)*CELL),VC[m],1,2)}}
+let c=0,d=0,sp=0;for(let id=0;id<n;id++){if(!vox[id]||seen[id])continue;const m=vox[id];vox[id]=0;c++;const i=id%nx,r=(id/nx)|0,k=r%nz,j=(r/nz)|0,q=new T.Vector3(ox+(i+.5)*CELL,(j+.5)*CELL,oz+(k+.5)*CELL);
+if(c%5==0&&d<40){d++;debris(q,VC[m],1,2)}
+qdrop(m==1?'membr':m==2?'jelly':m==4?'marble':'meat',q)}
 if(c)squelch(.18)}
 function checkEmb(){if(!K)return;for(const m of emb.slice()){const ci=Math.floor((m.position.x-ox)/CELL),cj=Math.floor(m.position.y/CELL),ck=Math.floor((m.position.z-oz)/CELL);let solid=0;
 for(let dk=-2;dk<=2;dk++)for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){if(Math.abs(di)<2&&Math.abs(dj)<2&&Math.abs(dk)<2)continue;const i=ci+di,j=cj+dj,k=ck+dk;if(i<0||j<0||k<0||i>=nx||j>=ny||k>=nz)continue;if(vox[(j*nz+k)*nx+i])solid++}
 if(solid==0){S.remove(m);emb.splice(emb.indexOf(m),1);spawn(m.userData.id,m.position.clone(),new T.Vector3((rnd()-.5)*.6,.3,(rnd()-.5)*.6))}}}
 function FALLUPD(dt){for(let i=FALL.length-1;i>=0;i--){const f=FALL[i],m=f.m;f.v.y-=16*dt;m.position.addScaledVector(f.v,dt);if(m.position.y<.4){m.position.y=.4;f.v.set(0,0,0);f.w.set(0,0,0)}else{m.rotation.x+=f.w.x*dt;m.rotation.y+=f.w.y*dt;m.rotation.z+=f.w.z*dt}f.t-=dt;if(f.t<=0){S.remove(m);m.geometry.dispose();FALL.splice(i,1)}}}
-function removeEgg(){for(const a of [oPl,iPl])for(const p of a)if(p&&!p.gone){S.remove(p.m);p.m.geometry.dispose()}FALL.length=0;oPl=[];iPl=[];S.remove(shellM,imesh);imesh.geometry.dispose();imesh.material.dispose();DECO.forEach(d=>d.count=0);tC.dispose();emb.forEach(m=>S.remove(m));emb=[]}
+function removeEgg(){DQ.length=0;for(const a of [oPl,iPl])for(const p of a)if(p&&!p.gone){S.remove(p.m);p.m.geometry.dispose()}FALL.length=0;oPl=[];iPl=[];S.remove(shellM,imesh);imesh.geometry.dispose();imesh.material.dispose();DECO.forEach(d=>d.count=0);tC.dispose();emb.forEach(m=>S.remove(m));emb=[]}
 newEgg();buildVM();buildBK();rebuildScaf();loop();
 </script></body></html>
