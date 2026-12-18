@@ -298,12 +298,12 @@ const EGGS=[
 {n:'黄金の卵',min:6,col:[.95,.75,.2],sz:2.9,sh:80,cnt:16,sp:10,t:{gold:35,gem:22,amber:20,marble:10,yolk:8}},
 {n:'竜の卵',min:8,col:[.55,.15,.12],sz:3.2,sh:150,cnt:18,sp:80,vein:1,t:{gem:25,gold:22,amber:16,giant:14,marble:14,meat:10}}];
 //            [名,威力,間隔,価格,半径]  効率[殻,膜,白身,肉,鉱石]
-const TOOLS=[['素手',1,.6,0,.3],['ツルハシ',3,.5,0,.4],['ナイフ',5,.45,1200,.4],['スコップ',11,.5,2800,.6],['ハンマー',41,.85,6500,.7],['削岩機',11.5,.14,15000,.55],['ブレーカー',31,.28,40000,.8]];
+const TOOLS=[['素手',1,.6,0,.3],['ツルハシ',3,.5,0,.4],['ナイフ',5,.45,700,.4],['スコップ',11,.5,1600,.6],['ハンマー',41,.85,3800,.7],['削岩機',11.5,.14,9000,.55],['ブレーカー',31,.28,24000,.8]];
 // 道具ごとのレベル強化費用（Lv1→2, 2→3, 3→4, 4→5）。威力はLvごとに+12%、掘る範囲は+.02
-const UPC=[[],[150,250,400,700],[500,800,1200,1800],[1100,1700,2600,3800],[2400,3600,5400,8000],[5500,8000,12000,17000],[16000,24000,36000,52000]],LVMAX=5;
+const UPC=[[],[90,150,240,420],[300,480,720,1080],[660,1020,1560,2280],[1440,2160,3240,4800],[3300,4800,7200,10200],[9600,14400,21600,31200]],LVMAX=5;
 const MUL=[[.1,.35,.6,.25,.15],[1,.6,.8,.8,1],[.9,1.4,1.1,1,.9],[1,1.1,1.5,1.4,1],[1.5,1.1,1.1,1.1,1.2],[1.4,1.2,1.2,1.3,1.6],[1.8,1.5,1.5,1.6,1.9]];
 const HINT=['ほぼ無力','万能・標準','膜に強い','白身・肉に強い','殻に強い','殻・鉱石を高速','全部強い'];
-const BK=[['素手',3,0],['木のバケツ',12,80],['鉄のバケツ',30,400],['大型コンテナ',80,2000],['魔法のバケツ',200,8000]];
+const BK=[['素手',3,0],['木のバケツ',12,50],['鉄のバケツ',30,250],['大型コンテナ',80,1200],['魔法のバケツ',200,5000]];
 let G={money:0,owned:[1,1,0,0,0,0,0],tl:[1,1,1,1,1,1,1],tool:1,bk:0,bonus:0,lv:1,scaf:3};
 try{const s=localStorage.getItem('eggbreaker4');if(s)G=Object.assign(G,JSON.parse(s))}catch(e){}
 const lvOf=i=>(G.tl&&G.tl[i])||1,pw=(i,l=lvOf(i))=>TOOLS[i][1]*(1+.12*(l-1)),rad=(i,l=lvOf(i))=>TOOLS[i][4]+.02*(l-1),dpsOf=(i,l=lvOf(i))=>pw(i,l)/TOOLS[i][2];
@@ -337,7 +337,7 @@ nx=Math.ceil(2*RX*1.12/CELL)+2;nz=nx;ny=Math.ceil(2*RY/CELL)+2;ox=-nx*CELL/2;oz=
 const HP=[0,5,3.5,9,7];
 for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++){const x=ox+(i+.5)*CELL,y=(j+.5)*CELL,z=oz+(k+.5)*CELL,yn=(y-cy)/RY,f=1-.1*yn,s=Math.hypot(x/(RX*f),yn,z/(RX*f));if(s>=SV)continue;
 const nn=n3(x*.7,y*.7,z*.7);let m=s>=SV-.06?1:s>.52+.05*nn?2:(n3(x*1.6,y*1.6,z*1.6)>.45?4:3);const id=(j*nz+k)*nx+i;vox[id]=m;const dg=Math.max(0,1-s/.9);vh[id]=HP[m]*1.4*lvf*(1+(2.2+.1*L1)*dg*Math.sqrt(dg))*(.8+rnd()*.4)}
-emb=[];for(let n=0;n<K.cnt;n++){const id=pick(K.t,G.lv),m=mk(id),d=new T.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).normalize(),s=.12+rnd()*.62,yn=d.y*s,f=1-.1*yn;
+initAnch();emb=[];for(let n=0;n<K.cnt;n++){const id=pick(K.t,G.lv),m=mk(id),d=new T.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).normalize(),s=.12+rnd()*.62,yn=d.y*s,f=1-.1*yn;
 m.scale.setScalar(2.2);m.position.set(d.x*s*RX*f,cy+yn*RY,d.z*s*RX*f);m.rotation.set(rnd()*6,rnd()*6,0);fitInside(m);m.userData.emb=1;m.userData.hp=m.userData.mx=IHP[id]*lvf*(1+(1.8+.08*L1)*Math.pow(Math.max(0,1-s/.9),1.5));S.add(m);emb.push(m);
 for(let dj=-1;dj<=1;dj++)for(let dk=-1;dk<=1;dk++)for(let di=-1;di<=1;di++){const ci=Math.floor((m.position.x-ox)/CELL)+di,cj=Math.floor(m.position.y/CELL)+dj,ck=Math.floor((m.position.z-oz)/CELL)+dk;if(ci>=0&&cj>=0&&ck>=0&&ci<nx&&cj<ny&&ck<nz)vox[(cj*nz+ck)*nx+ci]=0}}
 embN=emb.length;
@@ -494,7 +494,7 @@ function equip(i){if(G.owned[i]){G.tool=i;scafMode=false;buildVM();save()}}
 let DT=null,pvAng=.35,pvDrag=null,pvRaf=0;
 function openShop(){ui=true;mouseDown=swHold=false;if(document.pointerLockElement)document.exitPointerLock();$('shop').style.display='flex';renderShop()}
 function closeShop(){closeDetail();$('shop').style.display='none';ui=false}
-const SCAF_PRICE=60,bonusPrice=()=>Math.round(300*Math.pow(2.2,G.bonus));
+const SCAF_PRICE=40,bonusPrice=()=>Math.round(180*Math.pow(2,G.bonus));
 // 商品ごとの状態：[名前,説明,価格,買えるか,ボタン表示]
 function info(kind,i){
 if(kind=='tool'){const t=TOOLS[i],own=G.owned[i],lv=lvOf(i);
@@ -604,7 +604,7 @@ if(G.tool>=5){VM.rotation.x=0;VM.position.z=-.7+s*.18;VM.position.x=.42+(swingT>
 // 卵の状態
 if(K&&!finishing&&!emb.length){finishing=true;respawn=6;G.lv++;save();msg('掘り尽くした！\n卵が崩れ始めた…')}
 if(finishing){respawn-=dt;if(respawn<=0){removeEgg();K=null;newEgg()}}
-dtm-=dt;if(dirty&&dtm<=0){rebuild();dirty=0;dtm=.11}
+dtm-=dt;if(dirty&&dtm<=0){dropFloating();checkEmb();rebuild();dirty=0;dtm=.11}
 // 破片
 for(let i=0;i<700;i++){const d=DP[i];if(d.l>0){d.l-=dt;d.v.y-=16*dt;d.p.addScaledVector(d.v,dt);if(d.p.y<.05||(K&&d.v.y<0&&solidAt(d.p.x,d.p.y,d.p.z))){d.p.y=Math.max(d.p.y,.05);d.v.set(0,0,0)}_m.makeScale(1,1,1).setPosition(d.p.x,d.p.y,d.p.z);if(d.l<.3)_m.makeScale(d.l/.3,d.l/.3,d.l/.3).setPosition(d.p.x,d.p.y,d.p.z);DB.setMatrixAt(i,_m)}else if(d.l>-1){d.l=-2;_m.makeScale(0,0,0);DB.setMatrixAt(i,_m)}}DB.instanceMatrix.needsUpdate=true;
 FALLUPD(dt);// アイテム物理
@@ -639,7 +639,7 @@ for(const q of oPl)if(q&&!q.gone){const v=q.dir;q.m.visible=(v.x*dx+v.y*dy+v.z*d
 for(const q of iPl)if(q&&!q.gone){let s=false;for(const o of q.os){const u=oPl[o];if(!u||u.gone){s=true;break}}q.m.visible=s}}
 let _ft=0,_fn=0,_lt=0;function adapt(dt){if(innerWidth!==_fw||innerHeight!==_fh)fitAll();_ft+=dt;if(++_fn>=45){const a=_ft/_fn;_ft=0;_fn=0;let n=PRN;if(a>.034&&PRN>.75)n=Math.max(.75,PRN-.25);else if(a<.019&&PRN<PRMAX)n=Math.min(PRMAX,PRN+.25);if(n!==PRN){PRN=n;R.setPixelRatio(n);fitAll()}}}
 // ===== v4: 立体の殻プレート（外殻→白い内殻→中身）=====
-const SV=.955,PO_D=11,PO_MAX=720,PI_D=1.2,PHP_O=1.7,PHP_I=1.3;let TPO=null;// 板の細かさ(大きいほど細かい)と板1枚の耐久倍率
+const SV=.955,PO_D=18,PO_MAX=1100,PI_D=2,PHP_O=1.7,PHP_I=1.3;let TPO=null;// 板の細かさ(大きいほど細かい)と板1枚の耐久倍率
 let oPl=[],iPl=[],oHp=new Float32Array(1),iHp=new Float32Array(1),oSd=[],iSd=[];const FALL=[];
 function wv(x,y,z,a=.07,f=9){return[x+a*n3(x*f,y*f,z*f),y+a*n3(x*f+5,y*f+2,z*f+7),z+a*n3(x*f+9,y*f+4,z*f+1)]}
 function seeds(N){const s=[],ga=2.39996,j=.45*Math.sqrt(12.57/N);for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*ga;const x=Math.cos(a)*r+(rnd()-.5)*j*2,yy=y+(rnd()-.5)*j*2,z=Math.sin(a)*r+(rnd()-.5)*j*2,l=Math.hypot(x,yy,z);s.push([x/l,yy/l,z/l])}return s}
@@ -669,7 +669,7 @@ for(let i=0;i<pp.length;i+=3){pp[i]-=c0[0];pp[i+1]-=c0[1];pp[i+2]-=c0[2]}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pp,3));g.setAttribute('normal',new T.Float32BufferAttribute(nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(uu,2));g.setAttribute('color',new T.Float32BufferAttribute(cc,3));
 g.addGroup(0,gA,0);g.addGroup(gA,gB,1);
 const m=new T.Mesh(g,MM[L]);m.position.set(c0[0],c0[1]+cy,c0[2]);m.castShadow=false;m.receiveShadow=false;S.add(m);
-hpA[p]=(L?K.sh*.6*PHP_I:K.sh*1.4*PHP_O*Math.min(1,420/N))*lvf*(.8+rnd()*.4);if(!L)outerCnt++;
+hpA[p]=(L?K.sh*.6*PHP_I*(1.2/PI_D):K.sh*1.4*PHP_O*Math.min(1,420/N))*lvf*(.8+rnd()*.4);if(!L)outerCnt++;
 arr[p]={m,dir:new T.Vector3(c0[0],c0[1],c0[2]).normalize(),base:m.position.clone(),mx:hpA[p],rx:(rnd()-.5)*.14,ry:(rnd()-.5)*.1,rz:(rnd()-.5)*.14,os:L?[...new Set(lists[p].map(t=>TPO[t]))]:null}}
 if(L){iPl=arr;iHp=hpA;iSd=sd}else{oPl=arr;oHp=hpA;oSd=sd}}
 shHp={length:outerCnt};shAlive=outerCnt}
@@ -679,7 +679,21 @@ const i=Math.floor((x-ox)/CELL),j=Math.floor(y/CELL),k=Math.floor((z-oz)/CELL);i
 function hitPlate(p,mu,dmg,outer){const yn=(p.y-cy)/RY,f=1-.1*yn,xn=p.x/(RX*f),zn=p.z/(RX*f),s=Math.hypot(xn,yn,zn)||1,id=plateOf(outer?oSd:iSd,xn/s,yn/s,zn/s),hpA=outer?oHp:iHp,pl=(outer?oPl:iPl)[id];if(!pl||hpA[id]<=0)return;
 hpA[id]-=dmg*mu;debris(p,outer?0xeadfc4:0xf0ece4,3,3);
 if(hpA[id]>0){const fr=Math.min(1,Math.max(0,1-hpA[id]/pl.mx));pl.m.rotation.set(pl.rx*fr,pl.ry*fr,pl.rz*fr);pl.m.position.copy(pl.base).addScaledVector(pl.dir,-.04*fr)}
-else{if(outer)shAlive--;const m=pl.m,q=m.position.clone();m.visible=true;pl.gone=1;const id_=outer?'shell':'membr';m.userData={id:id_,plate:1,dir:pl.dir.clone()};PK.push({m,v:new T.Vector3(pl.dir.x*.8+(rnd()-.5)*.6,.5,pl.dir.z*.8+(rnd()-.5)*.6),id:id_,t:rnd()*9});if(PK.length>400){const o=PK.shift();S.remove(o.m)};debris(q,outer?0xeadfc4:0xf0ece4,14,5);snd(70,.3,.4);try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}}}
+else{if(outer)shAlive--;else dirty=1;const m=pl.m,q=m.position.clone();m.visible=true;pl.gone=1;const id_=outer?'shell':'membr';m.userData={id:id_,plate:1,dir:pl.dir.clone()};PK.push({m,v:new T.Vector3(pl.dir.x*.8+(rnd()-.5)*.6,.5,pl.dir.z*.8+(rnd()-.5)*.6),id:id_,t:rnd()*9});if(PK.length>400){const o=PK.shift();S.remove(o.m)};debris(q,outer?0xeadfc4:0xf0ece4,14,5);snd(70,.3,.4);try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}}}
+// ===== 宙に浮いた中身を落とす =====
+let anch=null;
+function initAnch(){const n=nx*ny*nz;anch=new Int16Array(n).fill(-1);for(let id=0;id<n;id++){if(vox[id]!==1)continue;const i=id%nx,r=(id/nx)|0,k=r%nz,j=(r/nz)|0,x=ox+(i+.5)*CELL,y=(j+.5)*CELL,z=oz+(k+.5)*CELL,yn=(y-cy)/RY,f=1-.1*yn,xn=x/(RX*f),zn=z/(RX*f),s=Math.hypot(xn,yn,zn)||1;anch[id]=plateOf(iSd,xn/s,yn/s,zn/s)}}
+function dropFloating(){if(!K||!anch)return;const n=nx*ny*nz,seen=new Uint8Array(n),q=new Int32Array(n);let t=0,h=0;
+for(let id=0;id<n;id++){if(!vox[id])continue;const j=(((id/nx)|0)/nz)|0;if(j==0||(vox[id]==1&&anch[id]>=0&&iHp[anch[id]]>0)){seen[id]=1;q[t++]=id}}
+while(h<t){const id=q[h++],i=id%nx,r=(id/nx)|0,k=r%nz,j=(r/nz)|0;
+if(i>0&&vox[id-1]&&!seen[id-1]){seen[id-1]=1;q[t++]=id-1}if(i<nx-1&&vox[id+1]&&!seen[id+1]){seen[id+1]=1;q[t++]=id+1}
+if(k>0&&vox[id-nx]&&!seen[id-nx]){seen[id-nx]=1;q[t++]=id-nx}if(k<nz-1&&vox[id+nx]&&!seen[id+nx]){seen[id+nx]=1;q[t++]=id+nx}
+if(j>0&&vox[id-nx*nz]&&!seen[id-nx*nz]){seen[id-nx*nz]=1;q[t++]=id-nx*nz}if(j<ny-1&&vox[id+nx*nz]&&!seen[id+nx*nz]){seen[id+nx*nz]=1;q[t++]=id+nx*nz}}
+let c=0,d=0;for(let id=0;id<n;id++){if(!vox[id]||seen[id])continue;const m=vox[id];vox[id]=0;c++;if(c%5==0&&d<40){d++;const i=id%nx,r=(id/nx)|0,k=r%nz,j=(r/nz)|0;debris(new T.Vector3(ox+(i+.5)*CELL,(j+.5)*CELL,oz+(k+.5)*CELL),VC[m],1,2)}}
+if(c)squelch(.18)}
+function checkEmb(){if(!K)return;for(const m of emb.slice()){const ci=Math.floor((m.position.x-ox)/CELL),cj=Math.floor(m.position.y/CELL),ck=Math.floor((m.position.z-oz)/CELL);let solid=0;
+for(let dk=-2;dk<=2;dk++)for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){if(Math.abs(di)<2&&Math.abs(dj)<2&&Math.abs(dk)<2)continue;const i=ci+di,j=cj+dj,k=ck+dk;if(i<0||j<0||k<0||i>=nx||j>=ny||k>=nz)continue;if(vox[(j*nz+k)*nx+i])solid++}
+if(solid==0){S.remove(m);emb.splice(emb.indexOf(m),1);spawn(m.userData.id,m.position.clone(),new T.Vector3((rnd()-.5)*.6,.3,(rnd()-.5)*.6))}}}
 function FALLUPD(dt){for(let i=FALL.length-1;i>=0;i--){const f=FALL[i],m=f.m;f.v.y-=16*dt;m.position.addScaledVector(f.v,dt);if(m.position.y<.4){m.position.y=.4;f.v.set(0,0,0);f.w.set(0,0,0)}else{m.rotation.x+=f.w.x*dt;m.rotation.y+=f.w.y*dt;m.rotation.z+=f.w.z*dt}f.t-=dt;if(f.t<=0){S.remove(m);m.geometry.dispose();FALL.splice(i,1)}}}
 function removeEgg(){for(const a of [oPl,iPl])for(const p of a)if(p&&!p.gone){S.remove(p.m);p.m.geometry.dispose()}FALL.length=0;oPl=[];iPl=[];S.remove(shellM,imesh);imesh.geometry.dispose();imesh.material.dispose();DECO.forEach(d=>d.count=0);tC.dispose();emb.forEach(m=>S.remove(m));emb=[]}
 newEgg();buildVM();buildBK();rebuildScaf();loop();
