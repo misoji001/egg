@@ -639,7 +639,7 @@ for(const q of oPl)if(q&&!q.gone){const v=q.dir;q.m.visible=(v.x*dx+v.y*dy+v.z*d
 for(const q of iPl)if(q&&!q.gone){let s=false;for(const o of q.os){const u=oPl[o];if(!u||u.gone){s=true;break}}q.m.visible=s}}
 let _ft=0,_fn=0,_lt=0;function adapt(dt){if(innerWidth!==_fw||innerHeight!==_fh)fitAll();_ft+=dt;if(++_fn>=45){const a=_ft/_fn;_ft=0;_fn=0;let n=PRN;if(a>.034&&PRN>.75)n=Math.max(.75,PRN-.25);else if(a<.019&&PRN<PRMAX)n=Math.min(PRMAX,PRN+.25);if(n!==PRN){PRN=n;R.setPixelRatio(n);fitAll()}}}
 // ===== v4: 立体の殻プレート（外殻→白い内殻→中身）=====
-const SV=.955,PO_D=11,PO_MAX=420,PI_D=1.2,PHP_O=1.7,PHP_I=1.3;let TPO=null;// 板の細かさ(大きいほど細かい)と板1枚の耐久倍率
+const SV=.955,PO_D=11,PO_MAX=720,PI_D=1.2,PHP_O=1.7,PHP_I=1.3;let TPO=null;// 板の細かさ(大きいほど細かい)と板1枚の耐久倍率
 let oPl=[],iPl=[],oHp=new Float32Array(1),iHp=new Float32Array(1),oSd=[],iSd=[];const FALL=[];
 function wv(x,y,z,a=.07,f=9){return[x+a*n3(x*f,y*f,z*f),y+a*n3(x*f+5,y*f+2,z*f+7),z+a*n3(x*f+9,y*f+4,z*f+1)]}
 function seeds(N){const s=[],ga=2.39996,j=.45*Math.sqrt(12.57/N);for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*ga;const x=Math.cos(a)*r+(rnd()-.5)*j*2,yy=y+(rnd()-.5)*j*2,z=Math.sin(a)*r+(rnd()-.5)*j*2,l=Math.hypot(x,yy,z);s.push([x/l,yy/l,z/l])}return s}
@@ -669,7 +669,7 @@ for(let i=0;i<pp.length;i+=3){pp[i]-=c0[0];pp[i+1]-=c0[1];pp[i+2]-=c0[2]}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pp,3));g.setAttribute('normal',new T.Float32BufferAttribute(nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(uu,2));g.setAttribute('color',new T.Float32BufferAttribute(cc,3));
 g.addGroup(0,gA,0);g.addGroup(gA,gB,1);
 const m=new T.Mesh(g,MM[L]);m.position.set(c0[0],c0[1]+cy,c0[2]);m.castShadow=false;m.receiveShadow=false;S.add(m);
-hpA[p]=(L?K.sh*.6*PHP_I:K.sh*1.4*PHP_O)*lvf*(.8+rnd()*.4);if(!L)outerCnt++;
+hpA[p]=(L?K.sh*.6*PHP_I:K.sh*1.4*PHP_O*Math.min(1,420/N))*lvf*(.8+rnd()*.4);if(!L)outerCnt++;
 arr[p]={m,dir:new T.Vector3(c0[0],c0[1],c0[2]).normalize(),base:m.position.clone(),mx:hpA[p],rx:(rnd()-.5)*.14,ry:(rnd()-.5)*.1,rz:(rnd()-.5)*.14,os:L?[...new Set(lists[p].map(t=>TPO[t]))]:null}}
 if(L){iPl=arr;iHp=hpA;iSd=sd}else{oPl=arr;oHp=hpA;oSd=sd}}
 shHp={length:outerCnt};shAlive=outerCnt}
